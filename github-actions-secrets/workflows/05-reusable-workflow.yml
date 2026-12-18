@@ -1,0 +1,11 @@
+# 재사용 워크플로 호출 예: 공통 파이프라인 표준화
+name: caller
+on: [push]
+permissions:
+  contents: read
+jobs:
+  call-build:
+    uses: owner/shared-workflows/.github/workflows/build.yml@v1
+    with:
+      node-version: "22"
+    secrets: inherit   # 필요할 때만, 가능하면 명시 전달 권장

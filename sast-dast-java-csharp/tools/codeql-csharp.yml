@@ -1,0 +1,51 @@
+# GitHub Actions: CodeQL SAST (C#)
+# 사용법: 저장소의 .github/workflows/codeql-csharp.yml 로 복사
+# 使い方: リポジトリの .github/workflows/codeql-csharp.yml にコピー
+#
+# 운용 포인트 / 運用ポイント:
+# - PR마다 실행해 신규 경고가 PR에 바로 보이게 한다
+# - 빌드 없는 분석(build-mode: none)은 빠르지만 정확도가 떨어질 수 있어,
+#   가능하면 실제 빌드와 함께 분석한다
+name: CodeQL (C#)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # 주 1회 전체 스캔 (새 쿼리/규칙 반영)
+    - cron: "37 3 * * 1"
+
+permissions:
+  actions: read
+  contents: read
+  security-events: write
+
+jobs:
+  analyze:
+    name: Analyze (C#)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: csharp
+          queries: security-extended
+          build-mode: manual
+
+      - name: Build
+        run: dotnet build --configuration Release
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:csharp"

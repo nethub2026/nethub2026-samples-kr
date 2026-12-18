@@ -1,0 +1,51 @@
+# GitHub Actions: CodeQL SAST (Java)
+# 사용법: 저장소의 .github/workflows/codeql-java.yml 로 복사
+# 使い方: リポジトリの .github/workflows/codeql-java.yml にコピー
+#
+# 운용 포인트 / 運用ポイント:
+# - PR마다 실행해 신규 경고가 PR에 바로 보이게 한다
+# - queries는 security-extended로 시작하고, 오탐이 많으면 규칙 단위로 조정한다
+name: CodeQL (Java)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # 주 1회 전체 스캔 (새 쿼리/규칙 반영)
+    - cron: "37 3 * * 1"
+
+permissions:
+  actions: read
+  contents: read
+  security-events: write
+
+jobs:
+  analyze:
+    name: Analyze (Java)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: java-kotlin
+          queries: security-extended
+
+      # 빌드가 필요한 프로젝트는 autobuild 대신 실제 빌드 명령을 지정하는 편이 안정적이다.
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v3
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:java-kotlin"

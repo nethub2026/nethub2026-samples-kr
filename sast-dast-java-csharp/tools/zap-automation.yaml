@@ -1,0 +1,99 @@
+# OWASP ZAP Automation Framework 설정 예제
+# External DAST와 Internal DAST를 분리해 운용하는 구성입니다.
+#
+# 사용법:
+#   zap.sh -cmd -autorun zap-automation.yaml
+# 환경 변수로 대상/계정을 주입하세요. 비밀번호를 이 파일에 쓰지 마세요.
+#   ZAP_TARGET=https://staging.example.com
+#   ZAP_USER=scan-user@example.com
+#   ZAP_PASS=********
+#
+# 안전 수칙 / 安全ルール:
+# - 운영 환경이 아닌, 운영과 같은 구성의 스테이징을 대상으로 실행
+# - 로그아웃/삭제 등 밟으면 안 되는 경로는 excludePaths에 등록
+# - 자기 소유/관리 권한이 있는 시스템만 스캔
+
+env:
+  contexts:
+    # ------------------------------------------------------------
+    # External: 인증 없이 밖에서 보는 표면
+    # ------------------------------------------------------------
+    - name: external
+      urls:
+        - ${ZAP_TARGET}
+      includePaths:
+        - ${ZAP_TARGET}.*
+      excludePaths:
+        - .*logout.*
+        - .*/delete.*
+
+    # ------------------------------------------------------------
+    # Internal: 로그인한 뒤의 세계 (역할별 계정으로 나눠 실행 권장)
+    # ------------------------------------------------------------
+    - name: internal
+      urls:
+        - ${ZAP_TARGET}
+      includePaths:
+        - ${ZAP_TARGET}.*
+      excludePaths:
+        - .*logout.*
+        - .*/delete.*
+      authentication:
+        method: form
+        parameters:
+          loginPageUrl: ${ZAP_TARGET}/login
+          loginRequestUrl: ${ZAP_TARGET}/login
+          loginRequestBody: "username={%username%}&password={%password%}"
+        verification:
+          method: poll
+          loggedInRegex: "logout|sign out"
+          loggedOutRegex: "login|sign in"
+      sessionManagement:
+        method: cookie
+      users:
+        - name: scan-user
+          credentials:
+            username: ${ZAP_USER}
+            password: ${ZAP_PASS}
+
+jobs:
+  # 1) External: 스파이더 + 패시브 스캔부터 (부하 낮음)
+  - type: spider
+    parameters:
+      context: external
+      url: ${ZAP_TARGET}
+      maxDuration: 10
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 10
+
+  # 2) Internal: 인증 스파이더 (로그인 세션 유지)
+  - type: spider
+    parameters:
+      context: internal
+      user: scan-user
+      url: ${ZAP_TARGET}
+      maxDuration: 10
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 10
+
+  # 3) 액티브 스캔은 스테이징에서만, 범위를 좁혀 실행
+  #    처음에는 정책 강도를 낮추고 결과를 보며 올리세요.
+  - type: activeScan
+    parameters:
+      context: internal
+      user: scan-user
+      policy: Default Policy
+      maxRuleDurationInMins: 5
+      maxScanDurationInMins: 30
+
+  # 4) 리포트
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: ./zap-reports
+      reportFile: zap-report.html
+      reportTitle: "DAST Report (External + Internal)"

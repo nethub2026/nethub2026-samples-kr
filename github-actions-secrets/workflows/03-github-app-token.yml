@@ -1,0 +1,29 @@
+# 좋은 예: GitHub App 설치 토큰 (1시간 만료, 범위 축소)
+name: cross-repo-pr
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  open-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@v2
+        id: app-token
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: target-repo
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: ${{ github.repository_owner }}/target-repo
+          token: ${{ steps.app-token.outputs.token }}
+      - name: 변경 후 PR 생성 (예시)
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          git config user.name "my-app[bot]"
+          git config user.email "my-app[bot]@users.noreply.github.com"
+          # ... 파일 수정, 커밋, 푸시 후 gh pr create

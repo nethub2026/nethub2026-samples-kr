@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  IIS 방어용 web.config 예제 / IIS防御用 web.config 例
+  영상: IIS 보안 이슈 총정리 (2026년 12월)
+
+  주의 / 注意:
+  - 이 설정은 패치를 대체하지 못하는 임시 완화책입니다.
+    本設定はパッチの代替にはならない一時的な緩和策です。
+  - 실제 적용 전 테스트 환경에서 동작을 확인하세요.
+    実適用前にテスト環境で動作を確認してください。
+  - 기존 web.config가 있으면 통째로 교체하지 말고 필요한 섹션만 병합하세요.
+    既存の web.config がある場合は丸ごと置き換えず、必要なセクションだけ統合してください。
+-->
+<configuration>
+  <system.webServer>
+
+    <!--
+      1) 요청 필터링 (Request Filtering)
+         비정상적으로 긴 URL/쿼리, 민감 파일 확장자, 경로 조작 패턴을 차단합니다.
+         異常に長いURL/クエリ、機密ファイル拡張子、パス操作パターンを遮断します。
+    -->
+    <security>
+      <requestFiltering>
+        <!-- URL 최대 길이 제한 (기본 4096보다 엄격하게) -->
+        <requestLimits maxUrl="2048" maxQueryString="1024" maxAllowedContentLength="10485760" />
+
+        <!-- 민감 파일 확장자 직접 접근 차단 -->
+        <fileExtensions allowUnlisted="true">
+          <add fileExtension=".config" allowed="false" />
+          <add fileExtension=".bak" allowed="false" />
+          <add fileExtension=".old" allowed="false" />
+          <add fileExtension=".sql" allowed="false" />
+          <add fileExtension=".log" allowed="false" />
+        </fileExtensions>
+
+        <!-- 경로 조작/인코딩 우회에 자주 쓰이는 패턴 차단 -->
+        <denySequences>
+          <add sequence=".." />
+          <add sequence="%2e%2e" />
+          <add sequence="WinSxS" />
+        </denySequences>
+
+        <!-- 숨김 세그먼트: 설정/소스 폴더 직접 접근 차단 -->
+        <hiddenSegments>
+          <add segment="App_Data" />
+          <add segment="bin" />
+        </hiddenSegments>
+      </requestFiltering>
+    </security>
+
+    <!--
+      2) 디렉터리 탐색 비활성화
+         ディレクトリ参照を無効化
+    -->
+    <directoryBrowse enabled="false" />
+
+    <!--
+      3) 보안 응답 헤더
+         セキュリティレスポンスヘッダー
+    -->
+    <httpProtocol>
+      <customHeaders>
+        <!-- 서버 버전 정보 노출 제거 -->
+        <remove name="X-Powered-By" />
+        <add name="X-Content-Type-Options" value="nosniff" />
+        <add name="X-Frame-Options" value="SAMEORIGIN" />
+        <add name="Referrer-Policy" value="strict-origin-when-cross-origin" />
+        <!-- HTTPS 전용 사이트에서만 활성화하세요 / HTTPS専用サイトでのみ有効化 -->
+        <!-- <add name="Strict-Transport-Security" value="max-age=31536000; includeSubDomains" /> -->
+      </customHeaders>
+    </httpProtocol>
+
+    <!--
+      4) 오류 상세 정보 노출 방지
+         エラー詳細情報の露出防止
+         로컬 요청에서만 상세 오류를 보여줍니다.
+    -->
+    <httpErrors errorMode="DetailedLocalOnly" />
+
+  </system.webServer>
+
+  <system.web>
+    <!--
+      5) ASP.NET 오류/추적 설정
+         커스텀 오류를 켜고, 추적(trace)은 반드시 끕니다.
+         カスタムエラーを有効化し、トレースは必ず無効化します。
+    -->
+    <customErrors mode="On" />
+    <trace enabled="false" localOnly="true" />
+
+    <!--
+      6) Forms 인증 쿠키 보안 (Forms 인증 사용 시)
+         Forms認証クッキーのセキュリティ（Forms認証使用時）
+         CVE-2026-105519는 Forms 인증 + 설정 기반 접근 제한 구성에서
+         영향이 큽니다. 패치가 본대책이며, 아래는 기본 위생 설정입니다.
+    -->
+    <!--
+    <authentication mode="Forms">
+      <forms loginUrl="~/Account/Login"
+             requireSSL="true"
+             slidingExpiration="true"
+             timeout="30" />
+    </authentication>
+    <httpCookies httpOnlyCookies="true" requireSSL="true" />
+    -->
+  </system.web>
+</configuration>

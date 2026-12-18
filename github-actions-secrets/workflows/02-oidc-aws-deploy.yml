@@ -1,0 +1,23 @@
+# 좋은 예: OIDC로 장기 클라우드 키 없이 배포 (환경 승인 포함)
+name: deploy
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      id-token: write   # OIDC JWT 발급용 (리소스 쓰기 권한 아님)
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::123456789012:role/deploy
+          aws-region: ap-northeast-1
+      - run: ./deploy.sh
+# 클라우드 쪽 신뢰 정책에서 sub 조건을 반드시 좁힐 것
+# 예) repo:owner/repo:environment:production

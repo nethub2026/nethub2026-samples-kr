@@ -1,0 +1,16 @@
+# 나쁜 예 모음 - 이렇게 하지 마세요 (설명용, 실행 금지)
+name: bad-examples
+on: pull_request_target   # 베이스 레포 권한 + Secret 보유
+permissions: write-all    # 과도한 권한
+jobs:
+  bad:
+    runs-on: ubuntu-latest
+    env:
+      TOKEN: ${{ secrets.API_TOKEN }}  # 잡 전체에 Secret 노출
+    steps:
+      - uses: some/action@v3           # 이동 가능한 태그
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}  # fork 코드
+      - run: npm ci && npm test        # fork 코드가 Secret 들고 실행됨
+      - run: echo "token=$TOKEN"       # 마스킹 우회 가능, 절대 금지
