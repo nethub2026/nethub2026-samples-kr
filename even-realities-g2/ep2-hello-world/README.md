@@ -3,7 +3,7 @@
 스마트글래스 앱 개발 시리즈 2편의 실습 코드입니다. 안경 없이 PC에서 시뮬레이터를 띄우고, 576×288 녹색 캔버스에 글자를 표시한 뒤, 클릭할 때마다 숫자가 올라가는 카운터 앱을 완성합니다.
 
 - 1편 영상: https://youtu.be/GFnuTcJJIRQ
-- 2편 영상: https://youtu.be/OHqsSkJMWkA
+- 2편 영상: https://youtu.be/gkw2AjEnuuE
 - 공식 문서: https://hub.evenrealities.com/docs/get-started/quickstart/first-app
 
 ## 이 샘플에서 배우는 것
