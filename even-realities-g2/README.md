@@ -18,6 +18,6 @@ Even Realities G2 스마트글래스로 어떤 앱을 만들 수 있고, 만들�
 
 안경 없이 PC에서 시뮬레이터를 띄우고, 576x288 녹색 캔버스에 글자를 표시한 뒤 클릭할 때마다 숫자가 올라가는 카운터 앱을 완성하는 실습입니다.
 
-- 2편 영상: https://youtu.be/OHqsSkJMWkA
+- 2편 영상: https://youtu.be/gkw2AjEnuuE
 - 샘플코드: [ep2-hello-world](./ep2-hello-world) — 실행 방법, 배우는 것, 흔한 오류 네 가지, 주의점은 해당 폴더 README에 자세히 정리했습니다.
 - 핵심: 전역 도구와 SDK의 구분, waitForEvenAppBridge 대기, isEventCapture: 1, 탭은 sysEvent, 더블탭 종료 확인 다이얼로그(모드 1) 필수.
