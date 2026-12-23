@@ -1,0 +1,25 @@
+# GitHub Actions -> GCP: OIDC + Workload Identity Federation (키 없음)
+name: terraform
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write # OIDC 토큰 발급에 필요
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: >-
+            projects/123456789012/locations/global/workloadIdentityPools/github/providers/github-oidc
+          service_account: terraform@my-project-id.iam.gserviceaccount.com
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform init
+      - run: terraform plan -no-color
+      # apply는 main + Environment 승인 후에만 (3편 참고)
