@@ -83,7 +83,7 @@ API 키 검사를 `IMiddleware` 기반(`Middleware/ApiKeyMiddleware.cs`)으로 �
 ```
 aspnetcore-middleware/
 ├── Program.cs                                  # 파이프라인 조립 전체
-├── AspNetCoreMiddlewareSample.csproj           # net8.0
+├── AspNetCoreMiddlewareSample.csproj           # net10.0
 └── Middleware/
     ├── RequestTimingMiddleware.cs              # 규칙 기반: 로깅/타이밍, OnStarting
     └── ApiKeyMiddleware.cs                     # IMiddleware 기반: API 키 단락 401
@@ -91,7 +91,7 @@ aspnetcore-middleware/
 
 ## 실행
 
-필요한 것: .NET 8 SDK
+필요한 것: .NET 10 SDK
 
 ```bash
 cd aspnetcore-middleware
